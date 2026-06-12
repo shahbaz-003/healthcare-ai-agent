@@ -1,0 +1,21 @@
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Streamlit local secrets (contains actual API keys and DB URIs)
+.streamlit/secrets.toml
+
+# Local fallback database files
+healthcare_db.json
+
+# Environment directories
+.venv/
+venv/
+ENV/
+env/
+
+# OS-specific files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,8 @@
+streamlit
+pandas
+numpy
+pymongo
+groq
+dnspython
+certifi
+bcrypt
