@@ -211,19 +211,23 @@ def get_db(mongo_url=None):
 
     if mongo_url and mongo_url not in ("", "MONGO_URL"):
         try:
+            logger.info("Attempting MongoDB Atlas connection (TLS=True, timeout=10000ms, certifi=%s)...", certifi.where())
             client = MongoClient(
                 mongo_url,
-                serverSelectionTimeoutMS=3000,
-                connectTimeoutMS=3000,
-                tlsCAFile=certifi.where()
+                tls=True,
+                tlsCAFile=certifi.where(),
+                serverSelectionTimeoutMS=10000,
+                connectTimeoutMS=10000
             )
-            client.server_info()          # Raises if unreachable
+            logger.info("Verifying connection to MongoDB Atlas by calling server_info()...")
+            client.server_info()          # Raises if unreachable / TLS handshake fails
             db = client["healthcare_db"]
             create_indexes(db)
             logger.info("Connected to MongoDB Atlas successfully.")
             return db, "Cloud MongoDB Atlas", None
         except Exception as exc:
-            logger.error("MongoDB Atlas connection failed: %s — using Local DB fallback.", exc, exc_info=True)
+            logger.error("MongoDB connection diagnostic error during client initialization/verification: %s", exc, exc_info=True)
+            logger.error("MongoDB Atlas connection failed — using Local DB fallback.")
             return LocalMongoDB(), "Local DB (Fallback)", exc
 
     return LocalMongoDB(), "Local DB", None
